@@ -8,7 +8,7 @@ Add the following to your project's `packages.yml`:
 
 ```yaml
 packages:
-  - tarball: https://github.com/crugroup/dbt_cru_macros/archive/refs/tags/v0.3.0.tar.gz
+  - tarball: https://github.com/crugroup/dbt_cru_macros/archive/refs/tags/v0.3.1.tar.gz
     name: 'dbt_cru_macros'
 ```
 
