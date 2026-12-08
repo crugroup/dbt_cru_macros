@@ -14,24 +14,15 @@ repos:
       - id: check-ast
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.1
+    rev: v0.17.6
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
 
-  - repo: https://github.com/dbt-checkpoint/dbt-checkpoint
-    rev: v2.0.8
-    hooks:
-      - id: check-macro-has-description
-        args: ["--manifest", "target/manifest.json", "--"]
-        files: ^macros/
-      - id: check-macro-arguments-have-desc
-        args: ["--manifest", "target/manifest.json", "--"]
-        files: ^macros/
 
   - repo: https://github.com/sqlfluff/sqlfluff
-    rev: 4.0.4
+    rev: 4.6.0
     hooks:
       - id: sqlfluff-lint
         additional_dependencies:

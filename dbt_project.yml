@@ -1,6 +1,6 @@
 # dbt_cru_macros — a general-purpose dbt macro package by CRU
 name: 'dbt_cru_macros'
-version: '1.0.0'
+version: '0.4.0'
 config-version: 2
 
 macro-paths: ["macros"]
