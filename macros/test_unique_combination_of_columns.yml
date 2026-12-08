@@ -1,0 +1,81 @@
+version: 2
+
+macros:
+  - name: test_unique_combination_of_columns
+    description: |
+      Same check and arguments as dbt_utils.unique_combination_of_columns, built for large tables
+      where the dbt_utils test spills to disk (Snowflake) or runs out of memory (ClickHouse).
+      Fails on every combination of the columns that occurs more than once and returns it with
+      n_records, the number of rows that share it. Nulls count as a value, as in dbt_utils.
+
+      Each engine runs its own method through adapter.dispatch:
+      - Snowflake hashes the columns with hash() and rechecks the real columns only for rows
+        whose hash repeats. The result is exact: a hash collision cannot make it fail.
+      - ClickHouse sorts the rows by the columns and compares each row with the one before.
+        It does not hash: the hash form did not fit in memory there.
+      - Any other engine runs a plain group by, as dbt_utils does.
+
+      Example usage:
+        data_tests:
+          - dbt_cru_macros.unique_combination_of_columns:
+              arguments:
+                combination_of_columns:
+                  - col_a
+                  - col_b
+    arguments:
+      - name: model
+        type: relation
+        description: The model under test.
+      - name: combination_of_columns
+        type: list
+        description: Columns that together must be unique.
+      - name: quote_columns
+        type: boolean
+        description: >
+          Default false. When true, each column name is quoted with adapter.quote, as in
+          dbt_utils.unique_combination_of_columns, for case-sensitive or reserved column names.
+
+  - name: snowflake__test_unique_combination_of_columns
+    description: |
+      Snowflake method of unique_combination_of_columns. First groups on hash() of the
+      columns and keeps the hashes that occur more than once. Then groups the real columns only
+      for rows with one of those hashes, so the full grouping runs on few rows and a hash
+      collision cannot make the test fail.
+    arguments:
+      - name: model
+        type: relation
+        description: The model under test.
+      - name: combination_of_columns
+        type: list
+        description: Columns that together must be unique.
+
+  - name: clickhouse__test_unique_combination_of_columns
+    description: |
+      ClickHouse method of unique_combination_of_columns. It does not hash: it sorts the
+      rows by the columns and compares each row's key (the column tuple) with the row before
+      (lagInFrame). Keys match when isNotDistinctFrom is true (NULLs equal, 0 equal to -0) or
+      their toString is equal (NaN equal to NaN). Rows equal to the one before are grouped by the
+      columns, and count() + 1 gives the number of rows per duplicated key. Sorting can spill to
+      disk, so it stays within a small memory cap where a hash or group by on all rows does not.
+      This is stricter than dbt_utils for float keys: ClickHouse's GROUP BY keeps 0 and -0 apart
+      in Nullable(Float64) columns, so this test flags a 0/-0 pair there that dbt_utils lets pass,
+      and for Float64 it returns 0 and -0 as two rows.
+    arguments:
+      - name: model
+        type: relation
+        description: The model under test.
+      - name: combination_of_columns
+        type: list
+        description: Columns that together must be unique.
+
+  - name: default__test_unique_combination_of_columns
+    description: |
+      Method of unique_combination_of_columns for any other engine: a plain group by on
+      the columns, having count(*) > 1, as dbt_utils.unique_combination_of_columns.
+    arguments:
+      - name: model
+        type: relation
+        description: The model under test.
+      - name: combination_of_columns
+        type: list
+        description: Columns that together must be unique.

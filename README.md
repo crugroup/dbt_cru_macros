@@ -1,6 +1,25 @@
 # dbt_cru_macros
 
-A general-purpose dbt macro package by CRU, intended for dbt projects targeting Snowflake.
+A general-purpose dbt macro package by CRU. Most macros target Snowflake. Generic tests dispatch on the
+adapter, so they also run on ClickHouse and other engines.
+
+## Generic tests
+
+| Test | Engines | Purpose |
+|---|---|---|
+| `unique_combination_of_columns` | Snowflake, ClickHouse, any other (plain `group by`) | Same check and arguments as `dbt_utils.unique_combination_of_columns`, for large tables. Snowflake hashes the columns and rechecks only the repeated hashes. ClickHouse sorts the rows and compares neighbours (no hashing). |
+
+```yaml
+data_tests:
+  - dbt_cru_macros.unique_combination_of_columns:
+      arguments:
+        combination_of_columns:
+          - col_a
+          - col_b
+```
+
+To move a model from `dbt_utils`, change only the prefix: `dbt_utils.unique_combination_of_columns` becomes
+`dbt_cru_macros.unique_combination_of_columns`. The optional `quote_columns` argument works as in `dbt_utils`.
 
 ## Installation
 
