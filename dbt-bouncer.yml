@@ -1,0 +1,9 @@
+dbt_artifacts_dir: target
+
+manifest_checks:
+
+  # macros
+
+  - name: check_macro_arguments_description_populated
+  - name: check_macro_description_populated
+  - name: check_macro_name_matches_file_name

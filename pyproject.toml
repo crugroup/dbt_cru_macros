@@ -12,10 +12,3 @@ select = [
     "B",
     "Q",
 ]
-
-[tool.sqlfluff.core]
-templater = "dbt"
-dialect = "snowflake"
-large_file_skip_byte_limit = 0
-exclude_rules = ["ST06", "RF02", "RF04"]
-max_line_length = 120

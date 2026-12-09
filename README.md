@@ -7,7 +7,7 @@ adapter, so they also run on ClickHouse and other engines.
 
 | Test | Engines | Purpose |
 |---|---|---|
-| `unique_combination_of_columns` | Snowflake, ClickHouse, any other (plain `group by`) | Same check and arguments as `dbt_utils.unique_combination_of_columns`, for large tables. Snowflake hashes the columns and rechecks only the repeated hashes. ClickHouse sorts the rows and compares neighbours (no hashing). |
+| `unique_combination_of_columns` | Snowflake, ClickHouse, any other (plain `group by`) | Same check and arguments as `dbt_utils.unique_combination_of_columns`, for large tables. Methods per engine and limitations: [`macros/unique_combination_of_columns.yml`](macros/unique_combination_of_columns.yml). |
 
 ```yaml
 data_tests:
@@ -27,7 +27,7 @@ Add the following to your project's `packages.yml`:
 
 ```yaml
 packages:
-  - tarball: https://github.com/crugroup/dbt_cru_macros/archive/refs/tags/v0.3.1.tar.gz
+  - tarball: https://github.com/crugroup/dbt_cru_macros/archive/refs/tags/v0.4.0.tar.gz
     name: 'dbt_cru_macros'
 ```
 
@@ -43,24 +43,22 @@ dbt deps
 
 ### Prerequisites
 
-- Python ≥ 3.11
-- [pre-commit](https://pre-commit.com/)
-- [SQLFluff](https://sqlfluff.com/) with Snowflake dialect
-- [dbt-core](https://docs.getdbt.com/)
+- Python 3.14
+- [prek](https://prek.j178.dev/) (or [pre-commit](https://pre-commit.com/))
+
+The hooks install their own dbt and use a throwaway profile, so no warehouse or credentials
+are needed. The same hooks run in GitHub Actions (`.github/workflows/prek.yml`).
 
 ### Setup
 
 ```bash
-pip install pre-commit sqlfluff dbt-core dbt-snowflake
-pre-commit install
+prek install
 ```
 
-### Linting
+### Checks
 
 ```bash
-sqlfluff lint macros/
-sqlfluff fix macros/
-pre-commit run --all-files
+prek run --all-files
 ```
 
 ---
