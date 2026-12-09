@@ -1,0 +1,16 @@
+name: Prek checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  prek:
+    runs-on: arc-runner-set
+    steps:
+      - uses: actions/checkout@v7
+      - uses: j178/prek-action@v3.1.0

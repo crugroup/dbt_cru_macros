@@ -16,30 +16,27 @@ repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
 
-
-  - repo: https://github.com/sqlfluff/sqlfluff
-    rev: 4.6.0
+  - repo: https://github.com/crugroup/dbt-precommit-hooks
+    rev: v0.10.0
     hooks:
-      - id: sqlfluff-lint
-        additional_dependencies:
-          - "dbt-snowflake>=1.10.0"
-          - "sqlfluff-templater-dbt"
-      - id: sqlfluff-fix
-        additional_dependencies:
-          - "dbt-snowflake>=1.10.0"
-          - "sqlfluff-templater-dbt"
-
+      - id: dbt-compile
+        args: [--project-dir, .]
+      - id: dbt-lint
+        args: [--project-dir, .]
+      - id: dbt-format
+        args: [--project-dir, .]
+  - repo: https://github.com/godatadriven/dbt-bouncer
+    rev: v4.8.0
+    hooks:
+      - id: dbt-bouncer
 
 # sets up .pre-commit-ci.yaml to ensure pre-commit dependencies stay up to date
 ci:
   autoupdate_schedule: weekly
-  skip:
-    - check-macro-has-description
-    - check-macro-arguments-have-desc
-    - sqlfluff-lint
-    - sqlfluff-fix
   submodules: false
+default_language_version:
+  python: python3.14
